@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ร้านมินิมาร์ท</title>
+
+<style>
+body {font-family:sans-serif;background:#111;color:#fff;padding:10px;}
+.product,.cart-item {background:#222;margin:5px;padding:10px;border-radius:10px;}
+button {padding:8px;border:none;border-radius:8px;margin-top:5px;cursor:pointer;}
+.add{background:green;color:#fff;}
+.remove{background:red;color:#fff;}
+.pay{background:blue;color:#fff;}
+.debt{background:orange;color:#fff;}
+</style>
+</head>
+
+<body>
+
+<h1>ร้านมินิมาร์ท</h1>
+
+<h2>สินค้า</h2>
+<div id="products"></div>
+
+<h2>ตะกร้า</h2>
+<div id="cart"></div>
+
+<h2>รวม: <span id="total">0</span> บาท</h2>
+
+<button class="pay" onclick="pay()">ชำระเงิน</button>
+<button class="debt" onclick="openDebt()">ติดหนี้</button>
+
+<h2>รายการหนี้</h2>
+<div id="debtList"></div>
+
+<script>
+let products = [
+    {name:"น้ำ", price:10},
+    {name:"ขนม", price:20},
+    {name:"โค้ก", price:15}
+];
+
+// 👉 โหลดข้อมูล
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+let debts = JSON.parse(localStorage.getItem("debts")) || [];
+
+// 👉 เซฟข้อมูล
+function saveData(){
+    localStorage.setItem("cart", JSON.stringify(cart));
+    localStorage.setItem("debts", JSON.stringify(debts));
+}
+
+function renderProducts() {
+    let html = "";
+    products.forEach((p,i)=>{
+        html += `
+        <div class="product">
+            ${p.name} - ${p.price} บาท
+            <br>
+            <button class="add" onclick="addToCart(${i})">เพิ่ม</button>
+        </div>`;
+    });
+    document.getElementById("products").innerHTML = html;
+}
+
+function addToCart(i){
+    cart.push(products[i]);
+    saveData();
+    renderCart();
+}
+
+function renderCart(){
+    let html = "";
+    let total = 0;
+
+    cart.forEach((c,i)=>{
+        total += c.price;
+        html += `
+        <div class="cart-item">
+            ${c.name} - ${c.price}
+            <button class="remove" onclick="removeItem(${i})">ลบ</button>
+        </div>`;
+    });
+
+    document.getElementById("cart").innerHTML = html;
+    document.getElementById("total").innerText = total;
+}
+
+function removeItem(i){
+    cart.splice(i,1);
+    saveData();
+    renderCart();
+}
+
+function pay(){
+    if(cart.length === 0){
+        alert("ไม่มีสินค้า");
+        return;
+    }
+    alert("ชำระเงินสำเร็จ");
+    cart = [];
+    saveData();
+    renderCart();
+}
+
+function openDebt(){
+    if(cart.length === 0){
+        alert("ไม่มีสินค้า");
+        return;
+    }
+
+    let name = prompt("ชื่อลูกค้า:");
+    if(!name) return;
+
+    let total = cart.reduce((sum,c)=>sum+c.price,0);
+
+    debts.push({name,total});
+    cart = [];
+
+    saveData();
+    renderCart();
+    renderDebts();
+}
+
+function renderDebts(){
+    let html = "";
+
+    debts.forEach((d,i)=>{
+        html += `
+        <div class="product">
+            ${d.name} - ${d.total} บาท
+            <button class="pay" onclick="payDebt(${i})">ชำระ</button>
+        </div>`;
+    });
+
+    document.getElementById("debtList").innerHTML = html;
+}
+
+function payDebt(i){
+    alert("ชำระหนี้แล้ว");
+    debts.splice(i,1);
+    saveData();
+    renderDebts();
+}
+
+// โหลดตอนเปิด
+renderProducts();
+renderCart();
+renderDebts();
+</script>
+
+</body>
+</html>
